@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int32default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -54,9 +55,10 @@ type Zambda struct {
 	// Schedule      Schedule     `tfsdk:"schedule"`
 	Schedule types.Object `tfsdk:"schedule"`
 	// FileInfo      FileInfo     `tfsdk:"file_info"`
-	FileInfo       types.Object `tfsdk:"file_info"`
+	FileInfo        types.Object `tfsdk:"file_info"`
 	Source          types.String `tfsdk:"source"`          // Pre-bundled source code of the Zambda function
 	SourceChecksum  types.String `tfsdk:"source_checksum"` // Checksum of the Zambda source code
+	Raw             types.Bool   `tfsdk:"raw"`
 	ExecutionRoleID types.String `tfsdk:"execution_role_id"`
 }
 
@@ -93,6 +95,7 @@ func convertZambdaToClientZambda(ctx context.Context, zambda Zambda) client.Zamb
 		Status:           tfStringToStringPointer(zambda.Status),
 		TriggerMethod:    (*client.TriggerMethod)(zambda.TriggerMethod.ValueStringPointer()),
 		Schedule:         schedule,
+		Raw:              tfBoolToBoolPointer(zambda.Raw),
 		ExecutionRoleID:  tfStringToStringPointer(zambda.ExecutionRoleID),
 	}
 }
@@ -171,6 +174,7 @@ func convertClientZambdaToZambda(ctx context.Context, clientZambda *client.Zambd
 		Schedule:        schedule,
 		FileInfo:        fi,
 		SourceChecksum:  types.StringValue(sourceChecksum),
+		Raw:             boolPointerToTfBool(clientZambda.Raw),
 		ExecutionRoleID: stringPointerToTfString(clientZambda.ExecutionRoleID),
 	}
 	return zambda
@@ -398,6 +402,7 @@ func zambdaFunctionFieldsChanged(plan, state Zambda) bool {
 		!plan.Timeout.Equal(state.Timeout) ||
 		!plan.TriggerMethod.Equal(state.TriggerMethod) ||
 		!plan.Schedule.Equal(state.Schedule) ||
+		!plan.Raw.Equal(state.Raw) ||
 		!plan.ExecutionRoleID.Equal(state.ExecutionRoleID)
 }
 
@@ -683,6 +688,12 @@ var (
 				Description: "The trigger method for the Zambda function.",
 				// TODO enum values
 				Default: stringdefault.StaticString("http_auth"),
+			},
+			"raw": schema.BoolAttribute{
+				Optional:    true,
+				Computed:    true,
+				Description: "Whether the Zambda function returns its raw HTTP response (status, headers, and body) instead of Oystehr's wrapped response. Only meaningful for the http_auth and http_open trigger methods.",
+				Default:     booldefault.StaticBool(false),
 			},
 			"schedule": schema.SingleNestedAttribute{
 				Optional:    true,
