@@ -61,6 +61,9 @@ type ZambdaFunction struct {
 	Schedule         *ZambdaSchedule `json:"schedule,omitempty"`
 	Status           *string         `json:"status,omitempty"`
 	FileInfo         *FileInfo       `json:"fileInfo,omitempty"`
+	// No omitempty: the API distinguishes an absent executionRoleId (leave unchanged)
+	// from an explicit null (clear the role), so nil must be marshaled as null.
+	ExecutionRoleID *string `json:"executionRoleId"`
 }
 
 type FileInfo struct {

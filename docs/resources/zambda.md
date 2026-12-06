@@ -24,6 +24,7 @@ description: |-
 
 > **NOTE**: [Write-only arguments](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) are supported in Terraform 1.11 and later.
 
+- `execution_role_id` (String) The ID of the IAM role the Zambda function assumes when invoked. Omit or remove to leave the function without an execution role; removing a previously-set value clears it.
 - `memory_size` (Number) The memory size allocated for the Zambda function in MB.
 - `schedule` (Attributes) The schedule for the Zambda function. (see [below for nested schema](#nestedatt--schedule))
 - `source` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The pre-bundled source code of the Zambda function.
