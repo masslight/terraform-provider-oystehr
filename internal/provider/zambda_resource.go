@@ -55,10 +55,11 @@ type Zambda struct {
 	// Schedule      Schedule     `tfsdk:"schedule"`
 	Schedule types.Object `tfsdk:"schedule"`
 	// FileInfo      FileInfo     `tfsdk:"file_info"`
-	FileInfo       types.Object `tfsdk:"file_info"`
-	Source         types.String `tfsdk:"source"`          // Pre-bundled source code of the Zambda function
-	SourceChecksum types.String `tfsdk:"source_checksum"` // Checksum of the Zambda source code
-	Raw            types.Bool   `tfsdk:"raw"`
+	FileInfo        types.Object `tfsdk:"file_info"`
+	Source          types.String `tfsdk:"source"`          // Pre-bundled source code of the Zambda function
+	SourceChecksum  types.String `tfsdk:"source_checksum"` // Checksum of the Zambda source code
+	Raw             types.Bool   `tfsdk:"raw"`
+	ExecutionRoleID types.String `tfsdk:"execution_role_id"`
 }
 
 type ZambdaV0 = Zambda
@@ -95,6 +96,7 @@ func convertZambdaToClientZambda(ctx context.Context, zambda Zambda) client.Zamb
 		TriggerMethod:    (*client.TriggerMethod)(zambda.TriggerMethod.ValueStringPointer()),
 		Schedule:         schedule,
 		Raw:              tfBoolToBoolPointer(zambda.Raw),
+		ExecutionRoleID:  tfStringToStringPointer(zambda.ExecutionRoleID),
 	}
 }
 
@@ -162,17 +164,18 @@ func convertClientZambdaToZambda(ctx context.Context, clientZambda *client.Zambd
 		}, tfSchedule)
 	}
 	zambda := Zambda{
-		ID:             stringPointerToTfString(clientZambda.ID),
-		Name:           stringPointerToTfString(clientZambda.Name),
-		Runtime:        RuntimeValue{basetypes.NewStringValue(string(*clientZambda.Runtime))},
-		MemorySize:     int32PointerToTfInt32(clientZambda.MemorySize),
-		Timeout:        int32PointerToTfInt32(clientZambda.TimeoutInSeconds),
-		Status:         stringPointerToTfString(clientZambda.Status),
-		TriggerMethod:  types.StringValue(string(*clientZambda.TriggerMethod)),
-		Schedule:       schedule,
-		FileInfo:       fi,
-		SourceChecksum: types.StringValue(sourceChecksum),
-		Raw:            boolPointerToTfBool(clientZambda.Raw),
+		ID:              stringPointerToTfString(clientZambda.ID),
+		Name:            stringPointerToTfString(clientZambda.Name),
+		Runtime:         RuntimeValue{basetypes.NewStringValue(string(*clientZambda.Runtime))},
+		MemorySize:      int32PointerToTfInt32(clientZambda.MemorySize),
+		Timeout:         int32PointerToTfInt32(clientZambda.TimeoutInSeconds),
+		Status:          stringPointerToTfString(clientZambda.Status),
+		TriggerMethod:   types.StringValue(string(*clientZambda.TriggerMethod)),
+		Schedule:        schedule,
+		FileInfo:        fi,
+		SourceChecksum:  types.StringValue(sourceChecksum),
+		Raw:             boolPointerToTfBool(clientZambda.Raw),
+		ExecutionRoleID: stringPointerToTfString(clientZambda.ExecutionRoleID),
 	}
 	return zambda
 }
@@ -399,7 +402,8 @@ func zambdaFunctionFieldsChanged(plan, state Zambda) bool {
 		!plan.Timeout.Equal(state.Timeout) ||
 		!plan.TriggerMethod.Equal(state.TriggerMethod) ||
 		!plan.Schedule.Equal(state.Schedule) ||
-		!plan.Raw.Equal(state.Raw)
+		!plan.Raw.Equal(state.Raw) ||
+		!plan.ExecutionRoleID.Equal(state.ExecutionRoleID)
 }
 
 func (r *ZambdaResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
@@ -761,6 +765,10 @@ var (
 						Description: "The last modified time of the uploaded file.",
 					},
 				},
+			},
+			"execution_role_id": schema.StringAttribute{
+				Optional:    true,
+				Description: "The ID of the IAM role the Zambda function assumes when invoked. Omit or remove to leave the function without an execution role; removing a previously-set value clears it.",
 			},
 		},
 		Version: 1,
