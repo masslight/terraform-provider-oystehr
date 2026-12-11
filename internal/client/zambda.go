@@ -22,21 +22,31 @@ type Runtime string
 const (
 	RuntimeNodejs22  Runtime = "nodejs22.x"
 	RuntimeNodejs24  Runtime = "nodejs24.x"
+	RuntimeNodejs26  Runtime = "nodejs26.x"
+	RuntimePython315 Runtime = "python3.15"
+	RuntimePython314 Runtime = "python3.14"
 	RuntimePython313 Runtime = "python3.13"
 	RuntimePython312 Runtime = "python3.12"
-	RuntimeJava21    Runtime = "java21"
-	RuntimeDotnet8   Runtime = "dotnet8"
-	RuntimeRuby33    Runtime = "ruby3.3"
+	RuntimeJava25    Runtime = "java25"
+	RuntimeDotnet10  Runtime = "dotnet10"
+	RuntimeRuby40    Runtime = "ruby4.0"
+	RuntimeRuby34    Runtime = "ruby3.4"
 )
 
+// ValidRuntimes must match the runtimes the Oystehr Zambda API accepts when
+// a Zambda Function is created or updated.
 var ValidRuntimes = []string{
 	string(RuntimeNodejs22),
 	string(RuntimeNodejs24),
+	string(RuntimeNodejs26),
+	string(RuntimePython315),
+	string(RuntimePython314),
 	string(RuntimePython313),
 	string(RuntimePython312),
-	string(RuntimeJava21),
-	string(RuntimeDotnet8),
-	string(RuntimeRuby33),
+	string(RuntimeJava25),
+	string(RuntimeDotnet10),
+	string(RuntimeRuby40),
+	string(RuntimeRuby34),
 }
 
 type ZambdaSchedule struct {
