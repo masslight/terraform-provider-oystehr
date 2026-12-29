@@ -26,7 +26,7 @@ description: |-
 - `description` (String) A description of the M2M resource.
 - `jwks_url` (String) The JWKS URL for the M2M resource.
 - `profile` (String) The profile associated with the M2M resource.
-- `roles` (List of String) A list of roles associated with the M2M resource.
+- `roles` (List of String) A list of role IDs associated with the M2M resource. Order is not significant: the provider ignores differences in the order the API returns roles.
 
 ### Read-Only
 
