@@ -18,16 +18,16 @@ import (
 )
 
 type M2M struct {
-	ID                  types.String `tfsdk:"id"`
-	ClientID            types.String `tfsdk:"client_id"`
-	ClientSecret        types.String `tfsdk:"client_secret"`
-	ClientSecretVersion types.Int64  `tfsdk:"client_secret_version"`
-	Profile             types.String `tfsdk:"profile"`
-	Name                types.String `tfsdk:"name"`
-	Description         types.String `tfsdk:"description"`
-	AccessPolicy        types.Object `tfsdk:"access_policy"`
-	Roles               types.List   `tfsdk:"roles"`
-	JwksURL             types.String `tfsdk:"jwks_url"`
+	ID                  types.String             `tfsdk:"id"`
+	ClientID            types.String             `tfsdk:"client_id"`
+	ClientSecret        types.String             `tfsdk:"client_secret"`
+	ClientSecretVersion types.Int64              `tfsdk:"client_secret_version"`
+	Profile             types.String             `tfsdk:"profile"`
+	Name                types.String             `tfsdk:"name"`
+	Description         types.String             `tfsdk:"description"`
+	AccessPolicy        types.Object             `tfsdk:"access_policy"`
+	Roles               UnorderedStringListValue `tfsdk:"roles"`
+	JwksURL             types.String             `tfsdk:"jwks_url"`
 }
 
 func convertM2MToClientM2M(ctx context.Context, m2m M2M) client.M2M {
@@ -38,7 +38,7 @@ func convertM2MToClientM2M(ctx context.Context, m2m M2M) client.M2M {
 		Name:         tfStringToStringPointer(m2m.Name),
 		Description:  tfStringToStringPointer(m2m.Description),
 		AccessPolicy: convertAccessPolicyToClientAccessPolicy(ctx, m2m.AccessPolicy),
-		Roles:        convertListToStringSlice(m2m.Roles),
+		Roles:        convertListToStringSlice(m2m.Roles.ListValue),
 		JwksURL:      tfStringToStringPointer(m2m.JwksURL),
 	}
 }
@@ -53,7 +53,7 @@ func convertClientM2MToM2M(ctx context.Context, clientM2M *client.M2M, clientSec
 		Name:                stringPointerToTfString(clientM2M.Name),
 		Description:         stringPointerToTfString(clientM2M.Description),
 		AccessPolicy:        convertClientAccessPolicyToAccessPolicy(ctx, clientM2M.AccessPolicy),
-		Roles:               convertStringSliceToList(ctx, clientM2M.Roles),
+		Roles:               UnorderedStringListValue{convertStringSliceToList(ctx, clientM2M.Roles)},
 		JwksURL:             stringPointerToTfString(clientM2M.JwksURL),
 	}
 }
@@ -130,7 +130,8 @@ func (r *M2MResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 				ElementType: types.StringType,
 				Optional:    true,
 				Computed:    true,
-				Description: "A list of roles associated with the M2M resource.",
+				Description: "A list of role IDs associated with the M2M resource. Order is not significant: the provider ignores differences in the order the API returns roles.",
+				CustomType:  NewUnorderedStringListType(),
 				Default:     listdefault.StaticValue(types.ListValueMust(types.StringType, []attr.Value{})),
 			},
 			"profile": schema.StringAttribute{
